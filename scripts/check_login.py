@@ -33,11 +33,16 @@ async def _fetch(email: str, password: str) -> MinolData:
         return await client.async_fetch(date.today())
 
 
+def _kwh(value: float) -> str:
+    """Format with a German thousands separator: 2.010, not 2,010."""
+    return f"{value:,.0f}".replace(",", ".")
+
+
 def _report(data: MinolData) -> None:
     print("\nZähler mit Messwert:")
     for meter in data.meters:
         print(
-            f"  {meter.serial} ({meter.room}): {meter.reading_kwh:,.0f} kWh "
+            f"  {meter.serial} ({meter.room}): {_kwh(meter.reading_kwh)} kWh "
             f"zum {meter.reading_date:%d.%m.%Y}"
         )
     if not data.meters:
@@ -45,7 +50,7 @@ def _report(data: MinolData) -> None:
     print("\nMonatsverbrauch:")
     for month in data.months:
         note = "" if month.measured else "  (ohne Messwert)"
-        print(f"  {month.month:%m.%Y}: {month.kwh:8,.0f} kWh{note}")
+        print(f"  {month.month:%m.%Y}: {_kwh(month.kwh):>8} kWh{note}")
 
 
 def main() -> int:
