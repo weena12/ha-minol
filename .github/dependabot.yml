@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # New pytest-homeassistant-custom-component releases follow Home Assistant releases,
+  # so these pull requests test the integration against each new HA version.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,0 +1,19 @@
+{
+  "table": [
+    {"gerNr": "TEST0001", "raum": "Flur", "dlgKey": "100KWH", "unit": "KWH", "ablesung": 16000.0, "anfangsstand": 12000.0, "consumption": 4000.0, "valueStatus": null, "anzValues": 8},
+    {"gerNr": "TEST0002", "raum": "Wohnzimmer", "dlgKey": "100KWH", "unit": "KWH", "ablesung": 1900.0, "anfangsstand": 0, "consumption": 1900.0, "valueStatus": "F", "anzValues": 2}
+  ],
+  "chart": [
+    {"category": "11.2025", "categoryInt": "202511", "keyFigure": "HZKWH", "valueStatus": null, "value": 800.0},
+    {"category": "11.2025", "categoryInt": "202511", "keyFigure": "REF", "valueStatus": null, "value": 500.0},
+    {"category": "12.2025", "categoryInt": "202512", "keyFigure": "HZKWH", "valueStatus": null, "value": 1000.0},
+    {"category": "01.2026", "categoryInt": "202601", "keyFigure": "HZKWH", "valueStatus": null, "value": 1000.0},
+    {"category": "02.2026", "categoryInt": "202602", "keyFigure": "HZKWH", "valueStatus": "F", "value": 150.0},
+    {"category": "08.2026", "categoryInt": "202608", "keyFigure": "HZKWH", "valueStatus": "F", "value": null},
+    {"category": "10.2026", "categoryInt": "202610", "keyFigure": "HZKWH", "valueStatus": null, "value": 500.0},
+    {"category": "11.2026", "categoryInt": "202611", "keyFigure": "HZKWH", "valueStatus": null, "value": 1400.0},
+    {"category": "11.2026", "categoryInt": "202611", "keyFigure": "REF", "valueStatus": null, "value": 600.0},
+    {"category": "12.2026", "categoryInt": "202612", "keyFigure": "HZKWH", "valueStatus": "F", "value": null}
+  ],
+  "dashboard": []
+}
