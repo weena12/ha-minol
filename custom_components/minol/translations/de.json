@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Minol eMonitoring",
+        "description": "Mit dem Zugang zum Minol-Kundenportal (webservices.minol.com) anmelden.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "email": "Die E-Mail-Adresse, mit der du dich im Portal anmeldest.",
+          "password": "Wird in Home Assistant gespeichert und nur an Minol gesendet."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei Minol anmelden",
+        "description": "Minol nimmt das Passwort für {email} nicht mehr an. Bitte das aktuelle Passwort eingeben.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Minol hat E-Mail-Adresse oder Passwort abgelehnt.",
+      "cannot_connect": "Das Minol-Portal ist nicht erreichbar. Bitte später erneut versuchen.",
+      "unknown": "Die Anmeldung ist unerwartet verlaufen. Details stehen im Log."
+    },
+    "abort": {
+      "already_configured": "Dieses Minol-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Wieder angemeldet.",
+      "unique_id_mismatch": "Diese Anmeldung gehört zu einem anderen Minol-Konto."
+    }
+  },
+  "device": {
+    "heat_meter": {
+      "name": "Wärmezähler {room}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_reading": {
+        "name": "Zählerstand",
+        "state_attributes": {
+          "reading_date": {
+            "name": "Stichtag"
+          },
+          "room": {
+            "name": "Raum"
+          }
+        }
+      }
+    }
+  }
+}

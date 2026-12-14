@@ -1,0 +1,8 @@
+{
+  "table": [],
+  "chart": [
+    {"category": "02.2026", "categoryInt": "202602", "keyFigure": "HZKWH", "valueStatus": "F", "value": 150.0},
+    {"category": "03.2026", "categoryInt": "202603", "keyFigure": "HZKWH", "valueStatus": "F", "value": null}
+  ],
+  "dashboard": []
+}

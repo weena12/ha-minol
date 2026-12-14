@@ -1,0 +1,10 @@
+{
+  "table": [
+    {"gerNr": "TEST0002", "raum": "Wohnzimmer", "dlgKey": "100KWH", "unit": "KWH", "ablesung": 1900.0, "anfangsstand": 0, "consumption": 1900.0, "valueStatus": null, "anzValues": 1},
+    {"gerNr": "TEST0003", "raum": "Wohnzimmer", "dlgKey": "100KWH", "unit": "KWH", "ablesung": 0, "anfangsstand": 0, "consumption": 0, "valueStatus": "F", "anzValues": 0}
+  ],
+  "chart": [
+    {"category": "11.2026", "categoryInt": "202611", "keyFigure": "HZKWH", "valueStatus": null, "value": 1400.0}
+  ],
+  "dashboard": []
+}

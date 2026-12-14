@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "meter_reading": {
+        "default": "mdi:radiator"
+      }
+    }
+  }
+}

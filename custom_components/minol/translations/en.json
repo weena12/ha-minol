@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Minol eMonitoring",
+        "description": "Sign in with your account for the Minol customer portal (webservices.minol.com).",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email address you use to sign in to the portal.",
+          "password": "Stored in Home Assistant and only sent to Minol."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Minol again",
+        "description": "Minol no longer accepts the password for {email}. Enter the current password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Minol rejected the email address or password.",
+      "cannot_connect": "The Minol portal cannot be reached. Try again later.",
+      "unknown": "The login took an unexpected turn. Details are in the log."
+    },
+    "abort": {
+      "already_configured": "This Minol account is already set up.",
+      "reauth_successful": "Signed in again.",
+      "unique_id_mismatch": "This login belongs to a different Minol account."
+    }
+  },
+  "device": {
+    "heat_meter": {
+      "name": "Heat meter {room}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_reading": {
+        "name": "Meter reading",
+        "state_attributes": {
+          "reading_date": {
+            "name": "Reading date"
+          },
+          "room": {
+            "name": "Room"
+          }
+        }
+      }
+    }
+  }
+}

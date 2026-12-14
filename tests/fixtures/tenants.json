@@ -1,0 +1,12 @@
+[
+  {
+    "userNumber": "000000000001",
+    "nenr": "000042",
+    "name": "000042; Test",
+    "email": "test@example.com",
+    "addrStreet": "Teststraße",
+    "addrHouseNum": "1",
+    "addrPostalCode": "12345",
+    "addrCity": "Teststadt"
+  }
+]
