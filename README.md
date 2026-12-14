@@ -132,8 +132,17 @@ with your portal account, creates one energy sensor per heat meter (absolute rea
 end of the latest measured month) and imports the monthly consumption as long-term
 statistics. The portal only offers monthly values. It polls twice a day, needs no extra
 packages and stores nothing but the credentials you enter in the config flow. Install it as a
-custom repository in HACS. Not affiliated with Minol.
+custom repository in HACS. Not affiliated with Minol. The brand images in
+`custom_components/minol/brand/` belong to their owners and are not covered by the MIT
+license.
+
+## Marken
+
+„Minol“, „Brunata“ und die zugehörigen Logos sind Marken ihrer Inhaber. Diese Integration
+ist inoffiziell und weder von Minol noch von Brunata erstellt oder geprüft. Die Bilder in
+`custom_components/minol/brand/` stammen von minol.de und sollen die Integration in Home
+Assistant nur erkennbar machen. Sie fallen nicht unter die MIT-Lizenz des Codes.
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](LICENSE) – gilt für den Code, nicht für die Markenbilder (siehe [Marken](#marken)).

@@ -6,6 +6,14 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Hinzugefügt
+
+- Icon und Logo im Ordner `custom_components/minol/brand/` (helle und dunkle Variante).
+  Home Assistant zeigt sie ab 2026.3 in der Integrationsliste und auf der Seite der
+  Integration.
+
 ## [0.1.0] - 2026-12-14
 
 ### Hinzugefügt
@@ -18,5 +26,6 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 - Diagnose-Download ohne persönliche Daten.
 - Prüfskript `scripts/check_login.py`.
 
-[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/weena12/ha-minol/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/weena12/ha-minol/releases/tag/v0.1.0
