@@ -65,6 +65,7 @@ def _client(
     portal: FakePortal,
     password: str = PASSWORD,
     clock: FakeClock | None = None,
+    comparison_area: float | None = None,
 ) -> MinolClient:
     return MinolClient(
         session,
@@ -73,6 +74,7 @@ def _client(
         portal_base=portal.base,
         b2c_base=portal.base,
         clock=clock or FakeClock(),
+        comparison_area=comparison_area,
     )
 
 
@@ -268,3 +270,32 @@ async def test_refused_house_average_falls_back_to_heating_only(make_portal, ses
     assert len(data.meters) == 1
     assert data.house_months == ()
     assert [body["refObject"] for body in portal.read_bodies] == ["UPPER_LEVEL", "NOREF", "NOREF"]
+
+
+async def test_comparison_area_scales_the_house_average_per_m2(make_portal, session) -> None:
+    portal = await make_portal()
+
+    data = await _client(session, portal, comparison_area=95.0).async_fetch(TODAY)
+
+    assert len(data.months) == 6
+    assert [(m.month, m.kwh) for m in data.house_months] == [
+        (date(2025, 11, 1), 475.0),
+        (date(2026, 11, 1), 587.29),
+    ]
+    window, house, month = portal.read_bodies
+    assert (window["refObject"], window["chartRefUnit"]) == ("NOREF", "ABS")
+    assert (house["refObject"], house["chartRefUnit"]) == ("UPPER_LEVEL", "M2")
+    assert (month["refObject"], month["chartRefUnit"]) == ("NOREF", "ABS")
+
+
+async def test_refused_house_average_with_comparison_area_keeps_heating(
+    make_portal, session, caplog
+) -> None:
+    portal = await make_portal(house_average_status=500)
+
+    data = await _client(session, portal, comparison_area=95.0).async_fetch(TODAY)
+
+    assert len(data.months) == 6
+    assert len(data.meters) == 1
+    assert data.house_months == ()
+    assert "House average per m² not available" in caplog.text

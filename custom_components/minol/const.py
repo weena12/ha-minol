@@ -22,3 +22,6 @@ HISTORY_MONTHS: Final = 36
 MANUFACTURER: Final = "Minol"
 STATISTIC_NAME: Final = "Minol Heizung"
 HOUSE_STATISTIC_NAME: Final = "Minol Heizung Ø Haus"
+
+# Option: area (m²) the house average is scaled to instead of the area Minol keeps.
+CONF_COMPARISON_AREA: Final = "comparison_area"

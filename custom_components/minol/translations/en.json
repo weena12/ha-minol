@@ -51,5 +51,19 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Building comparison",
+        "description": "Minol scales the building average to the area it keeps for the unit. If the actual floor area differs, enter it here.",
+        "data": {
+          "comparison_area": "Floor area for the building comparison"
+        },
+        "data_description": {
+          "comparison_area": "Leave empty to use Minol's area. With an area, the integration reads the average per m² and scales it to this area."
+        }
+      }
+    }
   }
 }

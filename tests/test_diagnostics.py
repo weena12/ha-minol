@@ -29,6 +29,7 @@ async def test_diagnostics_hide_personal_data(
     result = await get_diagnostics_for_config_entry(hass, hass_client, mock_config_entry)
 
     assert result["entry"] == {"email": REDACTED, "password": REDACTED}
+    assert result["options"] == {}
     assert result["meters"] == [
         {
             "serial": REDACTED,

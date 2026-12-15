@@ -6,6 +6,16 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
+### Hinzugefügt
+
+- Option „Wohnfläche für den Hausvergleich“: Minol rechnet den Hausdurchschnitt auf die
+  Fläche hoch, die es für die Wohnung führt. Mit der Option fragt die Integration den
+  Durchschnitt je m² ab und rechnet ihn auf die eingestellte Fläche hoch. Nach dem Speichern
+  lädt die Integration neu.
+- Die Diagnose enthält die Optionen.
+
 ## [0.3.0] - 2026-12-15
 
 ### Hinzugefügt
@@ -41,7 +51,8 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 - Diagnose-Download ohne persönliche Daten.
 - Prüfskript `scripts/check_login.py`.
 
-[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/weena12/ha-minol/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/weena12/ha-minol/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/weena12/ha-minol/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/weena12/ha-minol/releases/tag/v0.1.0

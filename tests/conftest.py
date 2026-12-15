@@ -7,7 +7,7 @@ from datetime import date
 import json
 from pathlib import Path
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 import pytest
@@ -73,10 +73,16 @@ def mock_config_entry() -> MockConfigEntry:
 
 
 @pytest.fixture
-def mock_client(minol_data: MinolData) -> Iterator[AsyncMock]:
-    """Replace the portal client used by the integration setup."""
+def mock_client_class(minol_data: MinolData) -> Iterator[MagicMock]:
+    """Replace the portal client class used by the integration setup."""
     with patch("custom_components.minol.MinolClient", autospec=True) as client_class:
         client = client_class.return_value
         client.async_fetch.return_value = minol_data
         client.async_login.return_value = Tenant(USER_NUMBER, "000042")
-        yield client
+        yield client_class
+
+
+@pytest.fixture
+def mock_client(mock_client_class: MagicMock) -> AsyncMock:
+    """Return the portal client instance the integration setup creates."""
+    return mock_client_class.return_value

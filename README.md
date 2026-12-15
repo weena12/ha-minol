@@ -16,9 +16,12 @@ Minol-Kundenportal (eMonitoring, `webservices.minol.com`) nach Home Assistant ho
   und laufender Summe, rückwirkend für alle Monate, die das Portal liefert (bis zu 36).
   Anzeige z. B. mit der Karte „Statistik-Diagramm“, Zeitraum „Monat“, Werttyp „Änderung“.
 - **Langzeitstatistik `minol:heizung_<nutzernummer>_haus`** („Minol Heizung Ø Haus“): der
-  Monatsdurchschnitt des ganzen Hauses je m², hochgerechnet auf die Fläche deiner Wohnung,
-  wie ihn das Portal als Vergleich zeigt. Im selben Statistik-Diagramm steht er als zweiter
-  Balken neben deinem Verbrauch.
+  Monatsdurchschnitt des ganzen Hauses je m², hochgerechnet auf die Fläche, die Minol für
+  deine Wohnung führt, wie ihn das Portal als Vergleich zeigt. Im selben Statistik-Diagramm
+  steht er als zweiter Balken neben deinem Verbrauch.
+- **Option „Wohnfläche für den Hausvergleich“** (Geräte & Dienste → Minol → Konfigurieren):
+  Weicht die tatsächliche Wohnfläche von Minols Angabe ab, rechnet die Integration den
+  Hausdurchschnitt je m² auf diese Fläche hoch. Leer lassen = Minols Fläche.
 - **Diagnose-Download** ohne E-Mail, Passwort und Gerätenummern.
 
 ## Grenzen
@@ -43,6 +46,9 @@ Ohne HACS: den Ordner `custom_components/minol` nach `config/custom_components/`
 und neu starten.
 
 Ändert sich das Passwort, meldet Home Assistant „Erneut anmelden“ unter Geräte & Dienste.
+Die Wohnfläche für den Hausvergleich steht unter **Konfigurieren**; nach dem Speichern lädt
+die Integration neu und schreibt die Statistik `…_haus` mit der neuen Fläche. Das gilt für
+alle Monate, die das Portal noch liefert (bis zu 36); ältere Monate behalten die alte Fläche.
 
 **Entfernen:** Integration unter Geräte & Dienste löschen, in HACS entfernen, neu starten. Die
 Statistiken `minol:heizung_…` bleiben absichtlich erhalten, weil das Portal ältere Monate
@@ -119,7 +125,7 @@ Aufbau von `custom_components/minol/`:
 
 1. Version in `custom_components/minol/manifest.json` und `pyproject.toml` erhöhen und den
    Abschnitt im `CHANGELOG.md` anlegen.
-2. Pull Request mergen, dann taggen: `git tag v0.3.0 && git push origin v0.3.0`.
+2. Pull Request mergen, dann taggen: `git tag v0.4.0 && git push origin v0.4.0`.
 3. Der Workflow „Release“ prüft, dass Tag und Versionen übereinstimmen, und veröffentlicht
    das Release mit dem CHANGELOG-Abschnitt. HACS bietet es danach als Update an.
 

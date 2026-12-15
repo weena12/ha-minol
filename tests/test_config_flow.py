@@ -12,7 +12,7 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.minol.const import DOMAIN
+from custom_components.minol.const import CONF_COMPARISON_AREA, DOMAIN
 from custom_components.minol.errors import (
     MinolAuthError,
     MinolConnectionError,
@@ -135,3 +135,33 @@ async def test_reauth_rejects_other_account(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "unique_id_mismatch"
+
+
+def _entry(hass: HomeAssistant, options: dict | None = None) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=USER_NUMBER, data=USER_INPUT, options=options or {}
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_options_flow_sets_the_comparison_area(hass: HomeAssistant) -> None:
+    entry = _entry(hass)
+
+    form = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        form["flow_id"], {CONF_COMPARISON_AREA: 95}
+    )
+
+    assert form["type"] is FlowResultType.FORM
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options == {CONF_COMPARISON_AREA: 95}
+
+
+async def test_options_flow_clears_the_comparison_area(hass: HomeAssistant) -> None:
+    entry = _entry(hass, {CONF_COMPARISON_AREA: 95.0})
+
+    form = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(form["flow_id"], {})
+
+    assert entry.options == {}
