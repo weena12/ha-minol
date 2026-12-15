@@ -6,6 +6,19 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-15
+
+### Behoben
+
+- Der Diagnose-Download brach mit `AttributeError: runtime_data` ab, solange die Integration
+  noch einrichtete (etwa direkt nach dem Speichern der Optionen) oder die Einrichtung
+  wiederholte, weil das Portal nicht erreichbar war. Jetzt liefert er in diesem Fall die
+  geschwärzten Zugangsdaten, die Optionen und den Zustand des Eintrags (`state`).
+
+### Geändert
+
+- Die Diagnose nennt immer den Zustand des Eintrags (`state`, z. B. `loaded`).
+
 ## [0.4.0] - 2026-12-15
 
 ### Hinzugefügt
@@ -51,7 +64,8 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 - Diagnose-Download ohne persönliche Daten.
 - Prüfskript `scripts/check_login.py`.
 
-[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/weena12/ha-minol/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/weena12/ha-minol/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/weena12/ha-minol/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/weena12/ha-minol/compare/v0.1.0...v0.2.0
