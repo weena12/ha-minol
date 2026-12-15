@@ -16,6 +16,7 @@ from custom_components.minol.models import (
     latest_measured_month,
     month_key,
     month_text,
+    parse_house_months,
     parse_meters,
     parse_months,
     parse_tenant,
@@ -35,6 +36,30 @@ def test_parse_months_keeps_heating_values_in_order(window_payload: Any) -> None
         date(2026, 11, 1),
     ]
     assert months[0] == MonthlyConsumption(month=date(2025, 11, 1), kwh=800.0, measured=True)
+
+
+def test_parse_house_months_reads_the_reference_values(window_payload: Any) -> None:
+    months = parse_house_months(window_payload)
+
+    assert months == (
+        MonthlyConsumption(month=date(2025, 11, 1), kwh=500.0, measured=True),
+        MonthlyConsumption(month=date(2026, 11, 1), kwh=600.0, measured=True),
+    )
+
+
+def test_parse_house_months_skips_empty_values() -> None:
+    payload = {
+        "chart": [
+            {"category": "08.2026", "keyFigure": "REF", "value": None, "valueStatus": None},
+            {"category": "09.2026", "keyFigure": "REF", "value": 62.8, "valueStatus": None},
+            {"category": "10.2026", "keyFigure": "REF", "value": 561.6, "valueStatus": "F"},
+        ]
+    }
+
+    assert parse_house_months(payload) == (
+        MonthlyConsumption(month=date(2026, 9, 1), kwh=62.8, measured=True),
+        MonthlyConsumption(month=date(2026, 10, 1), kwh=561.6, measured=False),
+    )
 
 
 def test_parse_months_marks_estimates_as_not_measured(window_payload: Any) -> None:

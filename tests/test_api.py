@@ -91,7 +91,13 @@ async def test_fetch_logs_in_and_returns_readings(make_portal, session) -> None:
         ),
     )
     assert len(data.months) == 6
+    assert [(m.month, m.kwh) for m in data.house_months] == [
+        (date(2025, 11, 1), 500.0),
+        (date(2026, 11, 1), 600.0),
+    ]
     window, month = portal.read_bodies
+    assert window["refObject"] == "UPPER_LEVEL"
+    assert month["refObject"] == "NOREF"
     assert (window["timelineStart"], window["timelineEnd"]) == ("202401", "202612")
     assert (month["timelineStart"], month["timelineEnd"]) == ("202611", "202611")
     assert window["userNum"] == "000000000001"
@@ -192,6 +198,7 @@ async def test_no_measured_month_means_no_meters(make_portal, session) -> None:
     data = await _client(session, portal).async_fetch(TODAY)
 
     assert data.meters == ()
+    assert data.house_months == ()
     assert len(portal.read_bodies) == 1
 
 
@@ -250,3 +257,14 @@ async def test_unreadable_json_raises_parse_error(make_portal, session) -> None:
 
     with pytest.raises(MinolParseError, match="unlesbar"):
         await _client(session, portal).async_login()
+
+
+async def test_refused_house_average_falls_back_to_heating_only(make_portal, session) -> None:
+    portal = await make_portal(house_average_status=500)
+
+    data = await _client(session, portal).async_fetch(TODAY)
+
+    assert len(data.months) == 6
+    assert len(data.meters) == 1
+    assert data.house_months == ()
+    assert [body["refObject"] for body in portal.read_bodies] == ["UPPER_LEVEL", "NOREF", "NOREF"]

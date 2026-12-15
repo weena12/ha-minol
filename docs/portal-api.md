@@ -66,7 +66,7 @@ Integration speichert sie nicht.
   "scale": "CALMONTH",
   "consType": "HZKWH",
   "dlgKey": "100KWH",
-  "refObject": "NOREF",
+  "refObject": "UPPER_LEVEL",
   "chartRefUnit": "ABS",
   "dashBoardKey": "PE",
   "valuesInKWH": true,
@@ -112,8 +112,30 @@ Antwort (gekürzt):
   abgefragten Zeitraums. Die Integration fragt dafür nur den letzten gemessenen Monat ab und
   nimmt Geräte mit `valueStatus: null` und `anzValues > 0`.
 - `chart[]`: ein Eintrag je Monat und Kennzahl. `HZKWH` ist der Verbrauch der Nutzeinheit,
-  `REF` ein Vergleichswert. `valueStatus: "F"` heißt „kein Messwert“; `value` ist dann ein
+  `REF` der Vergleichswert, den `refObject` auswählt (siehe unten). `valueStatus: "F"` heißt „kein Messwert“; `value` ist dann ein
   Schätz- oder Teilwert oder `null`.
+
+## Vergleichswerte
+
+`refObject` wählt, was als `REF` zurückkommt; `chartRefUnit` die Einheit.
+
+| `refObject` | `REF` |
+|---|---|
+| `NOREF` | fehlt |
+| `DIN_AVG` | „normierter Durchschnittsnutzer“: fester Wert je m² und Jahr, nach der Gradtag-Tabelle auf die Monate verteilt. Das Portal nimmt ihn als Vorgabe für Wärmezähler. |
+| `UPPER_LEVEL` | Durchschnitt der nächsthöheren Ebene, also des Hauses, mit echten Monatswerten |
+
+| `chartRefUnit` | Werte |
+|---|---|
+| `ABS` | kWh, `REF` auf die Fläche der Nutzeinheit hochgerechnet |
+| `M2` | kWh je m² (beide Kennzahlen) |
+
+Die Integration fragt die Monatsreihe mit `UPPER_LEVEL`/`ABS` ab und importiert `REF` als
+zweite Statistik `…_haus`. `UPPER_LEVEL` macht die Abfrage etwa zwei Sekunden langsamer; die
+Abfrage der Zählerstände bleibt deshalb bei `NOREF`. Antwortet das Portal auf `UPPER_LEVEL`
+mit einem HTTP-Fehler oder unlesbaren Daten, fragt die Integration die Monate noch einmal mit
+`NOREF` ab; Sensor und Heizungsstatistik laufen dann ohne Hausdurchschnitt weiter. Andere
+Werte für `chartRefUnit` liefern dasselbe wie `ABS`.
 
 ## Nicht genutzt
 

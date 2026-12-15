@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import MinolClient
-from .const import DOMAIN, STATISTIC_NAME, UPDATE_INTERVAL
+from .const import DOMAIN, HOUSE_STATISTIC_NAME, STATISTIC_NAME, UPDATE_INTERVAL
 from .errors import MinolAuthError, MinolError
 from .models import MinolData
 from .statistics import async_import_statistics
@@ -36,6 +36,7 @@ class MinolCoordinator(DataUpdateCoordinator[MinolData]):
         )
         self.client = client
         self.statistic_id = f"{DOMAIN}:heizung_{entry.unique_id}"
+        self.house_statistic_id = f"{self.statistic_id}_haus"
 
     async def _async_update_data(self) -> MinolData:
         try:
@@ -49,8 +50,13 @@ class MinolCoordinator(DataUpdateCoordinator[MinolData]):
         return data
 
     async def _async_import_statistics(self, data: MinolData) -> None:
-        """Keep the sensor working even if the recorder refuses the statistics."""
-        try:
-            await async_import_statistics(self.hass, self.statistic_id, STATISTIC_NAME, data.months)
-        except Exception:
-            _LOGGER.exception("Could not import the Minol monthly statistics")
+        """Keep the sensor and the other statistic working if the recorder refuses one."""
+        imports = (
+            (self.statistic_id, STATISTIC_NAME, data.months),
+            (self.house_statistic_id, HOUSE_STATISTIC_NAME, data.house_months),
+        )
+        for statistic_id, name, months in imports:
+            try:
+                await async_import_statistics(self.hass, statistic_id, name, months)
+            except Exception:
+                _LOGGER.exception("Could not import the Minol statistics %s", statistic_id)

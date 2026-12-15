@@ -4,7 +4,9 @@ The portal answers `EMData/readData` with two lists:
 
 * ``chart``: one entry per month and key figure. ``HZKWH`` is the heating
   consumption of the whole usage unit in kWh; ``valueStatus`` ``"F"`` marks a
-  month without a measured value (estimate or missing).
+  month without a measured value (estimate or missing). ``REF`` is the
+  comparison value; with ``refObject`` ``UPPER_LEVEL`` it is the average of the
+  building per m², scaled to the area of the usage unit.
 * ``table``: one row per device. ``ablesung`` is the absolute meter reading at
   the end of the requested period.
 """
@@ -20,6 +22,7 @@ from typing import Any
 from .errors import MinolParseError
 
 HEATING_KEY_FIGURE = "HZKWH"
+HOUSE_KEY_FIGURE = "REF"
 HEAT_METER_DIALOG = "100KWH"
 
 
@@ -56,6 +59,7 @@ class MinolData:
 
     meters: tuple[MeterReading, ...]
     months: tuple[MonthlyConsumption, ...]
+    house_months: tuple[MonthlyConsumption, ...] = ()
 
 
 def parse_tenant(payload: Any) -> Tenant:
@@ -73,6 +77,15 @@ def parse_tenant(payload: Any) -> Tenant:
 
 def parse_months(payload: Any) -> tuple[MonthlyConsumption, ...]:
     """Return the monthly heating consumption, oldest first, without empty months."""
+    return _parse_key_figure(payload, HEATING_KEY_FIGURE)
+
+
+def parse_house_months(payload: Any) -> tuple[MonthlyConsumption, ...]:
+    """Return the building average for the usage unit, oldest first, without empty months."""
+    return _parse_key_figure(payload, HOUSE_KEY_FIGURE)
+
+
+def _parse_key_figure(payload: Any, key_figure: str) -> tuple[MonthlyConsumption, ...]:
     months = [
         MonthlyConsumption(
             month=_parse_category(entry.get("category")),
@@ -81,7 +94,7 @@ def parse_months(payload: Any) -> tuple[MonthlyConsumption, ...]:
         )
         for entry in _list_field(payload, "chart")
         if isinstance(entry, Mapping)
-        and entry.get("keyFigure") == HEATING_KEY_FIGURE
+        and entry.get("keyFigure") == key_figure
         and entry.get("value") is not None
     ]
     return tuple(sorted(months, key=lambda item: item.month))

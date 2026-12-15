@@ -15,6 +15,10 @@ Minol-Kundenportal (eMonitoring, `webservices.minol.com`) nach Home Assistant ho
 - **Langzeitstatistik `minol:heizung_<nutzernummer>`** („Minol Heizung“) mit Monatsverbrauch
   und laufender Summe, rückwirkend für alle Monate, die das Portal liefert (bis zu 36).
   Anzeige z. B. mit der Karte „Statistik-Diagramm“, Zeitraum „Monat“, Werttyp „Änderung“.
+- **Langzeitstatistik `minol:heizung_<nutzernummer>_haus`** („Minol Heizung Ø Haus“): der
+  Monatsdurchschnitt des ganzen Hauses je m², hochgerechnet auf die Fläche deiner Wohnung,
+  wie ihn das Portal als Vergleich zeigt. Im selben Statistik-Diagramm steht er als zweiter
+  Balken neben deinem Verbrauch.
 - **Diagnose-Download** ohne E-Mail, Passwort und Gerätenummern.
 
 ## Grenzen
@@ -41,7 +45,7 @@ und neu starten.
 Ändert sich das Passwort, meldet Home Assistant „Erneut anmelden“ unter Geräte & Dienste.
 
 **Entfernen:** Integration unter Geräte & Dienste löschen, in HACS entfernen, neu starten. Die
-Statistik `minol:heizung_…` bleibt absichtlich erhalten, weil das Portal ältere Monate
+Statistiken `minol:heizung_…` bleiben absichtlich erhalten, weil das Portal ältere Monate
 irgendwann nicht mehr liefert. Wer sie nicht mehr braucht, löscht sie unter
 Entwicklerwerkzeuge → Statistik.
 
@@ -52,7 +56,7 @@ Entwicklerwerkzeuge → Statistik.
 - **Zwei Abrufe am Tag.** Je Abruf eine Anmeldung (rund zehn kleine HTTP-Anfragen, das
   Portal-Ticket hält nur etwa acht Stunden) und zwei Datenabfragen. Das Portal antwortet langsam (einige Sekunden), Home Assistant wartet
   darauf asynchron, ohne zu blockieren.
-- Der Sensor ändert sich etwa einmal im Monat, die Statistik hat eine Zeile pro Monat –
+- Der Sensor ändert sich etwa einmal im Monat, jede Statistik hat eine Zeile pro Monat –
   die Datenbank wächst praktisch nicht.
 - Fällt ein Abruf aus, behält der Sensor seinen letzten Monatswert; Home Assistant versucht es
   beim nächsten Intervall erneut.
@@ -115,7 +119,7 @@ Aufbau von `custom_components/minol/`:
 
 1. Version in `custom_components/minol/manifest.json` und `pyproject.toml` erhöhen und den
    Abschnitt im `CHANGELOG.md` anlegen.
-2. Pull Request mergen, dann taggen: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Pull Request mergen, dann taggen: `git tag v0.3.0 && git push origin v0.3.0`.
 3. Der Workflow „Release“ prüft, dass Tag und Versionen übereinstimmen, und veröffentlicht
    das Release mit dem CHANGELOG-Abschnitt. HACS bietet es danach als Update an.
 
@@ -129,8 +133,8 @@ Diese Integration setzt ihn eigenständig um.
 
 Unofficial Home Assistant integration for the Minol eMonitoring customer portal. It signs in
 with your portal account, creates one energy sensor per heat meter (absolute reading at the
-end of the latest measured month) and imports the monthly consumption as long-term
-statistics. The portal only offers monthly values. It polls twice a day, needs no extra
+end of the latest measured month) and imports the monthly consumption and the building
+average (scaled to your unit's area) as long-term statistics. The portal only offers monthly values. It polls twice a day, needs no extra
 packages and stores nothing but the credentials you enter in the config flow. Install it as a
 custom repository in HACS. Not affiliated with Minol. The brand images in
 `custom_components/minol/brand/` belong to their owners and are not covered by the MIT
