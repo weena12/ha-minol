@@ -51,5 +51,19 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hausvergleich",
+        "description": "Minol rechnet den Hausdurchschnitt auf die Fläche hoch, die es für die Wohnung führt. Weicht die tatsächliche Wohnfläche davon ab, hier eintragen.",
+        "data": {
+          "comparison_area": "Wohnfläche für den Hausvergleich"
+        },
+        "data_description": {
+          "comparison_area": "Leer lassen, um Minols Fläche zu nutzen. Mit einer Fläche fragt die Integration den Durchschnitt je m² ab und rechnet ihn auf diese Fläche hoch."
+        }
+      }
+    }
   }
 }

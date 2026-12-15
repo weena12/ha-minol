@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from datetime import date
 import json
 import logging
@@ -38,6 +39,11 @@ REDIRECT_OR_DENIED = frozenset({301, 302, 303, 307, 308, 401, 403})
 # the request about two seconds slower, so only the monthly window asks for it.
 HOUSE_AVERAGE = "UPPER_LEVEL"
 NO_REFERENCE = "NOREF"
+# chartRefUnit: kWh for the area Minol keeps for the unit, or kWh per m².
+ABSOLUTE = "ABS"
+PER_SQUARE_METRE = "M2"
+
+type MonthsAndHouse = tuple[tuple[MonthlyConsumption, ...], tuple[MonthlyConsumption, ...]]
 
 
 class _SessionExpiredError(Exception):
@@ -60,6 +66,7 @@ class MinolClient:
         portal_base: str = PORTAL_BASE,
         b2c_base: str = B2C_BASE,
         clock: Callable[[], float] = time.monotonic,
+        comparison_area: float | None = None,
     ) -> None:
         self._session = session
         self._email = email
@@ -67,6 +74,7 @@ class MinolClient:
         self._portal = URL(portal_base)
         self._b2c = URL(b2c_base)
         self._clock = clock
+        self._comparison_area = comparison_area
         self._tenant: Tenant | None = None
         self._logged_in_at = 0.0
 
@@ -96,14 +104,19 @@ class MinolClient:
         meters = parse_meters(await self._read(latest, latest), latest)
         return MinolData(meters=meters, months=months, house_months=house_months)
 
-    async def _read_window(
-        self, start: date, end: date
-    ) -> tuple[tuple[MonthlyConsumption, ...], tuple[MonthlyConsumption, ...]]:
-        """Read the months with the house average; without it if the portal refuses that.
+    async def _read_window(self, start: date, end: date) -> MonthsAndHouse:
+        """Read the monthly heating values and the house average.
 
-        The house average is optional, the heating values are not: a unit without an
-        upper level must not lose its sensor.
+        The house average is optional, the heating values are not: if the portal refuses
+        the average, the sensor and the heating statistic carry on without it.
         """
+        if self._comparison_area is None:
+            return await self._read_window_for_portal_area(start, end)
+        months = parse_months(await self._read(start, end))
+        return months, await self._read_house_for_area(start, end, self._comparison_area)
+
+    async def _read_window_for_portal_area(self, start: date, end: date) -> MonthsAndHouse:
+        """One request: heating values plus the average scaled to Minol's area."""
         try:
             window = await self._read(start, end, ref_object=HOUSE_AVERAGE)
             return parse_months(window), parse_house_months(window)
@@ -111,10 +124,31 @@ class MinolClient:
             _LOGGER.debug("House average not available, reading without it: %s", err)
         return parse_months(await self._read(start, end)), ()
 
-    async def _read(self, start: date, end: date, ref_object: str = NO_REFERENCE) -> Any:
+    async def _read_house_for_area(
+        self, start: date, end: date, area: float
+    ) -> tuple[MonthlyConsumption, ...]:
+        """The house average per m², scaled to ``area``; empty if the portal refuses it."""
+        try:
+            payload = await self._read(
+                start, end, ref_object=HOUSE_AVERAGE, ref_unit=PER_SQUARE_METRE
+            )
+            per_square_metre = parse_house_months(payload)
+        except (_HttpStatusError, MinolParseError) as err:
+            # The area was set on purpose, so the stale statistic deserves a visible note.
+            _LOGGER.warning("House average per m² not available, statistic unchanged: %s", err)
+            return ()
+        return tuple(replace(month, kwh=round(month.kwh * area, 3)) for month in per_square_metre)
+
+    async def _read(
+        self,
+        start: date,
+        end: date,
+        ref_object: str = NO_REFERENCE,
+        ref_unit: str = ABSOLUTE,
+    ) -> Any:
         return await self._with_session(
             lambda tenant: self._rest(
-                "POST", "readData", json=_read_body(tenant, start, end, ref_object)
+                "POST", "readData", json=_read_body(tenant, start, end, ref_object, ref_unit)
             )
         )
 
@@ -154,7 +188,9 @@ class MinolClient:
             raise MinolParseError("Das Portal hat unlesbare Daten geschickt.") from err
 
 
-def _read_body(tenant: Tenant, start: date, end: date, ref_object: str) -> dict[str, Any]:
+def _read_body(
+    tenant: Tenant, start: date, end: date, ref_object: str, ref_unit: str
+) -> dict[str, Any]:
     return {
         "userNum": tenant.user_number,
         "layer": "NE",
@@ -162,7 +198,7 @@ def _read_body(tenant: Tenant, start: date, end: date, ref_object: str) -> dict[
         "consType": "HZKWH",
         "dlgKey": "100KWH",
         "refObject": ref_object,
-        "chartRefUnit": "ABS",
+        "chartRefUnit": ref_unit,
         "dashBoardKey": "PE",
         "valuesInKWH": True,
         "timelineStart": month_key(start),

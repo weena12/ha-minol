@@ -180,6 +180,8 @@ class FakePortal:
             return web.Response(status=self.house_average_status)
         single_month = body["timelineStart"] == body["timelineEnd"]
         fixture = "read_data_month.json" if single_month else self.window_fixture
+        if not single_month and body["chartRefUnit"] == "M2":
+            fixture = "read_data_window_m2.json"
         return web.json_response(load_fixture(fixture))
 
 

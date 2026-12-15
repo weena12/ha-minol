@@ -1,0 +1,41 @@
+{
+  "table": [],
+  "chart": [
+    {
+      "category": "11.2025",
+      "categoryInt": "202511",
+      "keyFigure": "HZKWH",
+      "valueStatus": null,
+      "value": 9.412,
+      "label": null,
+      "anzValues": 1
+    },
+    {
+      "category": "11.2025",
+      "categoryInt": "202511",
+      "keyFigure": "REF",
+      "valueStatus": null,
+      "value": 5.0,
+      "label": null,
+      "anzValues": 1
+    },
+    {
+      "category": "11.2026",
+      "categoryInt": "202611",
+      "keyFigure": "HZKWH",
+      "valueStatus": null,
+      "value": 16.471,
+      "label": null,
+      "anzValues": 1
+    },
+    {
+      "category": "11.2026",
+      "categoryInt": "202611",
+      "keyFigure": "REF",
+      "valueStatus": null,
+      "value": 6.182,
+      "label": null,
+      "anzValues": 1
+    }
+  ]
+}

@@ -6,9 +6,18 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, UnitOfArea
+from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -16,7 +25,7 @@ from homeassistant.helpers.selector import (
 import voluptuous as vol
 
 from .api import MinolClient
-from .const import DOMAIN
+from .const import CONF_COMPARISON_AREA, DOMAIN
 from .errors import MinolAuthError, MinolConnectionError
 from .models import Tenant
 from .session import async_create_minol_session
@@ -35,12 +44,31 @@ USER_SCHEMA = vol.Schema(
     }
 )
 REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR})
+OPTIONS_SCHEMA = vol.Schema(
+    {
+        vol.Optional(CONF_COMPARISON_AREA): NumberSelector(
+            NumberSelectorConfig(
+                min=1,
+                max=10000,
+                step=0.1,
+                mode=NumberSelectorMode.BOX,
+                unit_of_measurement=UnitOfArea.SQUARE_METERS,
+            )
+        ),
+    }
+)
 
 
 class MinolConfigFlow(ConfigFlow, domain=DOMAIN):
     """Sign in to the Minol customer portal."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> MinolOptionsFlow:
+        """Offer the comparison area as an option."""
+        return MinolOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for e-mail and password and test the login."""
@@ -101,3 +129,18 @@ class MinolConfigFlow(ConfigFlow, domain=DOMAIN):
         finally:
             session.detach()
         return tenant, {}
+
+
+class MinolOptionsFlow(OptionsFlowWithReload):
+    """Set the area the house average is scaled to; reloads the entry on save."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask for the comparison area; an empty field keeps Minol's own area."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA, self.config_entry.options
+            ),
+        )

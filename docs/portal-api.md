@@ -137,6 +137,13 @@ mit einem HTTP-Fehler oder unlesbaren Daten, fragt die Integration die Monate no
 `NOREF` ab; Sensor und Heizungsstatistik laufen dann ohne Hausdurchschnitt weiter. Andere
 Werte für `chartRefUnit` liefern dasselbe wie `ABS`.
 
+Die Fläche, die Minol für die Nutzeinheit führt, liefert die Schnittstelle nicht (weder
+`getUserTenants` noch `readData`; `consumptionM2` in `table[]` ist leer). Ist die Option
+„Wohnfläche für den Hausvergleich“ gesetzt, fragt die Integration deshalb zweimal ab: die
+Monate mit `NOREF`/`ABS` und den Hausdurchschnitt mit `UPPER_LEVEL`/`M2`, der dann mit der
+eingestellten Fläche multipliziert wird. Lehnt das Portal die zweite Abfrage ab, bleibt die
+Statistik `…_haus` für diesen Abruf unverändert.
+
 ## Nicht genutzt
 
 `getLayerInfo` hing bei minimalen Anfragen länger als 20 Sekunden und ist nicht nötig.

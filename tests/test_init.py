@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
@@ -12,7 +12,7 @@ from homeassistant.helpers import device_registry as dr
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.minol.const import DOMAIN
+from custom_components.minol.const import CONF_COMPARISON_AREA, DOMAIN
 from custom_components.minol.errors import MinolAuthError, MinolConnectionError
 from custom_components.minol.models import MeterReading, MinolData
 
@@ -139,3 +139,39 @@ async def test_auth_error_after_setup_starts_reauth(
 
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+
+
+async def test_setup_passes_the_comparison_area(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_client_class: MagicMock
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=mock_config_entry.unique_id,
+        data=dict(mock_config_entry.data),
+        options={CONF_COMPARISON_AREA: 95.0},
+    )
+
+    await _setup(hass, entry)
+
+    assert mock_client_class.call_args.kwargs["comparison_area"] == 95.0
+
+
+async def test_setup_without_comparison_area_uses_the_portal_area(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_client_class: MagicMock
+) -> None:
+    await _setup(hass, mock_config_entry)
+
+    assert mock_client_class.call_args.kwargs["comparison_area"] is None
+
+
+async def test_saving_the_options_reloads_with_the_new_area(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_client_class: MagicMock
+) -> None:
+    await _setup(hass, mock_config_entry)
+
+    form = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    await hass.config_entries.options.async_configure(form["flow_id"], {CONF_COMPARISON_AREA: 95})
+    await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert mock_client_class.call_args.kwargs["comparison_area"] == 95

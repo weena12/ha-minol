@@ -37,6 +37,7 @@ async def async_get_config_entry_diagnostics(
     ]
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
+        "options": dict(entry.options),
         "last_update_success": coordinator.last_update_success,
         "meters": async_redact_data(meters, TO_REDACT),
         "months": months,
