@@ -21,3 +21,4 @@ HISTORY_MONTHS: Final = 36
 
 MANUFACTURER: Final = "Minol"
 STATISTIC_NAME: Final = "Minol Heizung"
+HOUSE_STATISTIC_NAME: Final = "Minol Heizung Ø Haus"

@@ -87,8 +87,11 @@ async def test_update_imports_statistics(
     await async_wait_recording_done(hass)
 
     rows = await _rows(hass, f"minol:heizung_{USER_NUMBER}")
+    house_rows = await _rows(hass, f"minol:heizung_{USER_NUMBER}_haus")
 
     assert len(rows) == 6
+    assert [row["state"] for row in house_rows] == [500, 600]
+    assert [row["sum"] for row in house_rows] == [500, 1100]
 
 
 async def test_half_hour_time_zone_starts_on_full_hours(
@@ -119,3 +122,28 @@ async def test_statistics_failure_keeps_sensor_working(
         await hass.async_block_till_done()
 
     assert mock_config_entry.state is ConfigEntryState.LOADED
+
+
+async def test_house_statistics_failure_keeps_heating_statistics(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_client: AsyncMock,
+) -> None:
+    real_import = async_import_statistics
+
+    async def _fail_for_house(hass_, statistic_id, name, months):
+        if statistic_id.endswith("_haus"):
+            raise ValueError("kaputt")
+        await real_import(hass_, statistic_id, name, months)
+
+    mock_config_entry.add_to_hass(hass)
+    with patch(
+        "custom_components.minol.coordinator.async_import_statistics",
+        side_effect=_fail_for_house,
+    ):
+        await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
+
+    assert len(await _rows(hass, f"minol:heizung_{USER_NUMBER}")) == 6
+    assert await _rows(hass, f"minol:heizung_{USER_NUMBER}_haus") == []

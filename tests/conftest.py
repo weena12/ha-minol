@@ -14,7 +14,13 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.minol.const import DOMAIN
-from custom_components.minol.models import MinolData, Tenant, parse_meters, parse_months
+from custom_components.minol.models import (
+    MinolData,
+    Tenant,
+    parse_house_months,
+    parse_meters,
+    parse_months,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EMAIL = "test@example.com"
@@ -51,6 +57,7 @@ def minol_data(window_payload: Any, month_payload: Any) -> MinolData:
     return MinolData(
         meters=parse_meters(month_payload, date(2026, 11, 1)),
         months=parse_months(window_payload),
+        house_months=parse_house_months(window_payload),
     )
 
 

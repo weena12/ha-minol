@@ -43,6 +43,7 @@ class FakePortal:
         tenants_body: str | None = None,
         read_data_denied: bool = False,
         window_fixture: str = "read_data_window.json",
+        house_average_status: int = 200,
     ) -> None:
         self.username_field = username_field
         self.sso_active = sso_active
@@ -55,6 +56,7 @@ class FakePortal:
         self.tenants_body = tenants_body
         self.read_data_denied = read_data_denied
         self.window_fixture = window_fixture
+        self.house_average_status = house_average_status
         self.logins = 0
         self.rejected = 0
         self.read_bodies: list[dict[str, Any]] = []
@@ -174,6 +176,8 @@ class FakePortal:
             return web.Response(status=self.rest_status)
         body = await request.json()
         self.read_bodies.append(body)
+        if body["refObject"] == "UPPER_LEVEL" and self.house_average_status != 200:
+            return web.Response(status=self.house_average_status)
         single_month = body["timelineStart"] == body["timelineEnd"]
         fixture = "read_data_month.json" if single_month else self.window_fixture
         return web.json_response(load_fixture(fixture))

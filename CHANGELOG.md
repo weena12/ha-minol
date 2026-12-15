@@ -6,6 +6,21 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Hinzugefügt
+
+- Langzeitstatistik `minol:heizung_<nutzernummer>_haus` („Minol Heizung Ø Haus“): der
+  Monatsdurchschnitt des Hauses je m², hochgerechnet auf die Fläche der Wohnung, wie ihn das
+  Portal als Vergleich zeigt.
+- Die Diagnose enthält die Monatswerte des Hausdurchschnitts.
+
+### Geändert
+
+- Die Monatsabfrage fragt den Vergleichswert „Haus“ (`UPPER_LEVEL`) mit ab. Lehnt das
+  Portal das ab, fragt die Integration ohne Vergleich erneut; Sensor und Heizungsstatistik
+  bleiben unberührt.
+
 ## [0.2.0] - 2026-12-15
 
 ### Hinzugefügt
@@ -26,6 +41,7 @@ Alle nennenswerten Änderungen an dieser Integration. Format nach
 - Diagnose-Download ohne persönliche Daten.
 - Prüfskript `scripts/check_login.py`.
 
-[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/weena12/ha-minol/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/weena12/ha-minol/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/weena12/ha-minol/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/weena12/ha-minol/releases/tag/v0.1.0

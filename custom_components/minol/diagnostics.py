@@ -32,9 +32,13 @@ async def async_get_config_entry_diagnostics(
         {"month": month.month.isoformat(), "kwh": month.kwh, "measured": month.measured}
         for month in data.months
     ]
+    house_months = [
+        {"month": month.month.isoformat(), "kwh": month.kwh} for month in data.house_months
+    ]
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
         "last_update_success": coordinator.last_update_success,
         "meters": async_redact_data(meters, TO_REDACT),
         "months": months,
+        "house_months": house_months,
     }

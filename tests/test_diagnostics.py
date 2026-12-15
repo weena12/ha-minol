@@ -39,3 +39,7 @@ async def test_diagnostics_hide_personal_data(
     ]
     assert len(result["months"]) == 6
     assert result["months"][0] == {"month": "2025-11-01", "kwh": 800.0, "measured": True}
+    assert result["house_months"] == [
+        {"month": "2025-11-01", "kwh": 500.0},
+        {"month": "2026-11-01", "kwh": 600.0},
+    ]
